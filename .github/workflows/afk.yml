@@ -40,6 +40,19 @@ jobs:
 
       - name: Install dependencies
         run: npm install mineflayer@latest minecraft-protocol@latest
+        
+      - name: Wait for ViaProxy
+        run: |
+          for i in {1..30}; do
+            if timeout 2 bash -c '</dev/tcp/127.0.0.1/25568' 2>/dev/null; then
+              echo "ViaProxy está escuchando"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "ViaProxy no abrió el puerto 25568"
+          cat viaproxy.log
+          exit 1
 
       - name: Run bot
         run: node bot.js
