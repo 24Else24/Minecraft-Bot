@@ -1,24 +1,42 @@
-name: Minecraft NPC Bot 24/7
+name: Minecraft Bot 24/7
 
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch: # Permite encender el NPC de forma manual desde el panel web
+  workflow_dispatch:
+  schedule:
+    - cron: "*/30 * * * *"
 
 jobs:
-  run-bot:
+  bot:
     runs-on: ubuntu-latest
+
     steps:
-    - name: Clonar repositorio
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    - name: Configurar Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 18
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
-    - name: Instalar dependencias de Mineflayer
-      run: npm install mineflayer@latest minecraft-protocol@latest
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
 
-    - name: Ejecutar script del NPC
-      run: node bot.js
+      - name: Download ViaProxy
+        run: |
+          URL=$(curl -fsSL https://api.github.com/repos/ViaVersion/ViaProxy/releases/latest | jq -r '.assets[] | select(.name | endswith(".jar")) | select(.name | contains("Java8") | not) | .browser_download_url' | head -n 1)
+          curl -fL "$URL" -o ViaProxy.jar
+
+      - name: Start ViaProxy
+        run: |
+          java -jar ViaProxy.jar cli --target-address HolydaysMinecrafting.aternos.me:25565 --target-version 26.3 > viaproxy.log 2>&1 &
+          sleep 15
+          cat viaproxy.log
+
+      - name: Install dependencies
+        run: npm install mineflayer@latest minecraft-protocol@latest
+
+      - name: Run bot
+        run: node bot.js
