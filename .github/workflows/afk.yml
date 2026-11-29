@@ -31,9 +31,12 @@ jobs:
 
       - name: Start ViaProxy
         run: |
-          java -jar ViaProxy.jar cli --target-address HolydaysMinecrafting.aternos.me:25565 --target-version 26.3 > viaproxy.log 2>&1 &
-          sleep 15
+          java -jar ViaProxy.jar cli --bind-address 0.0.0.0:25568 --target-address HolydaysMinecrafting.aternos.me:25565 --target-version 26.3 > viaproxy.log 2>&1 &
+          sleep 10
           cat viaproxy.log
+          if ! grep -qi "25568" viaproxy.log; then
+            echo "Revisa los logs de ViaProxy"
+          fi
 
       - name: Install dependencies
         run: npm install mineflayer@latest minecraft-protocol@latest
