@@ -1,58 +1,24 @@
-name: Minecraft Bot 24/7
+ame: Minecraft NPC Bot 24/7
 
 on:
-  workflow_dispatch:
-  schedule:
-    - cron: "*/30 * * * *"
+  push:
+    branches: [ main ]
+  workflow_dispatch: # Permite encender el NPC de forma manual desde el panel web
 
 jobs:
-  bot:
+  run-bot:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    - name: Clonar repositorio
+      uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+    - name: Configurar Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 18
 
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
+    - name: Instalar dependencias de Mineflayer
+      run: npm install mineflayer
 
-      - name: Download ViaProxy
-        run: |
-          URL=$(curl -fsSL https://api.github.com/repos/ViaVersion/ViaProxy/releases/latest | jq -r '.assets[] | select(.name | endswith(".jar")) | select(.name | contains("Java8") | not) | .browser_download_url' | head -n 1)
-          curl -fL "$URL" -o ViaProxy.jar
-
-      - name: Start ViaProxy
-        run: |
-          java -jar ViaProxy.jar cli --bind-address 0.0.0.0:25568 --target-address HolydaysMinecrafting.aternos.me:25565 --target-version 26.3 > viaproxy.log 2>&1 &
-          sleep 10
-          cat viaproxy.log
-          if ! grep -qi "25568" viaproxy.log; then
-            echo "Revisa los logs de ViaProxy"
-          fi
-
-      - name: Install dependencies
-        run: npm install mineflayer@latest minecraft-protocol@latest
-        
-      - name: Wait for ViaProxy
-        run: |
-          for i in {1..30}; do
-            if timeout 2 bash -c '</dev/tcp/127.0.0.1/25568' 2>/dev/null; then
-              echo "ViaProxy está escuchando"
-              exit 0
-            fi
-            sleep 2
-          done
-          echo "ViaProxy no abrió el puerto 25568"
-          cat viaproxy.log
-          exit 1
-
-      - name: Run bot
-        run: node bot.js
+    - name: Ejecutar script del NPC
+      run: node bot.js
