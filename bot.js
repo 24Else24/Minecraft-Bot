@@ -2,11 +2,11 @@ const mineflayer = require('mineflayer');
 
 function createBot() {
     const bot = mineflayer.createBot({
-    host: '127.0.0.1',
-    port: 25568,
-    version: '26.1',
-    username: 'NombreDelBot'
-});
+        host: 'HolydaysMinecrafting.aternos.me', // <--- REEMPLAZA ESTO POR LA IP DE TU SERVER
+        port: 17923,                // Puerto predeterminado de Minecraft
+        username: 'BOT_Margarita',    // Nombre genérico del bot/NPC dentro del juego
+        version: false              // Autodetecta la versión exacta del servidor (1.8 a 1.21+)
+    });
 
     bot.on('spawn', () => {
         console.log(`[NPC] El bot ha aparecido correctamente en el mapa.`);
@@ -67,3 +67,7 @@ function createBot() {
 }
 
 createBot();
+
+
+
+
